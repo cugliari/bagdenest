@@ -1,3 +1,4 @@
+#' @export
 #' @title kde estimation
 #' @description this function estimates a density using kde
 #' @param grid grid for density evaluation

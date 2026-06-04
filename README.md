@@ -3,10 +3,9 @@
 
 # bagdenest
 
------
+------------------------------------------------------------------------
 
 <!-- badges: start -->
-
 <!-- badges: end -->
 
 The goal of *bagdenest* is to provide density estimation by averaging
@@ -14,39 +13,31 @@ classical density estimators such as the histogram, the frequency
 polygon and the kernel density estimators obtained over different
 bootstrap samples of the original data.
 
-![workflow](https://github.com/cugliari/bagdenest/actions/workflows/build.yml/badge.svg)  
-[![cran](https://www.r-pkg.org/badges/version/bagdenest?color=green)](https://cran.r-project.org/package=bagdenest)
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-
------
+------------------------------------------------------------------------
 
 ### License
 
 This package is free and open source software, licensed under GPL-3.
 
------
+------------------------------------------------------------------------
 
 ### Installation
 
-  - You can install the released version of bagdenest from
-    [CRAN](https://CRAN.R-project.org) with:
-
-<!-- end list -->
+- You can install (comming soon) the released version of bagdenest from
+  [CRAN](https://CRAN.R-project.org) with:
 
 ``` r
 install.packages("bagdenest")
 ```
 
-  - And the development version from [GitHub](https://github.com/) with:
-
-<!-- end list -->
+- And the development version from [GitHub](https://github.com/) with:
 
 ``` r
 # install.packages("devtools")
 devtools::install_github("cugliari/bagdenest")
 ```
 
------
+------------------------------------------------------------------------
 
 ### Example
 
@@ -58,26 +49,24 @@ library(bagdenest)
 
 simulations=function(n = 100, M = 10, B = 150){
   vec = c(1,3,5,7,8,11,10,13,17,19,20,21)
-  AA = matrix(0, nrow = length(vec), ncol = 7)
-  colnames(AA)=c("H","FP","Kde", "BagHist", "BagFP", "BagKde", "Rash")
+  AA = matrix(0, nrow = length(vec), ncol = 6)
+  colnames(AA)=c("H","FP","Kde", "BagHist", "BagFP", "BagKde")
   rownames(AA)=c("normal","chi2_10","MIX_1","MIx_2","CLAW","Triangular",
                  "DENS2_rigollet","uniforme","SmooComb","DistBim","DENS1_rigollet","MIX_Unif")
   for(i in 1:M){
-    A = matrix(NA, nrow = length(vec), ncol = 7)
+    A = matrix(NA, nrow = length(vec), ncol = 6)
     for(ll in 1:length(vec)){
       dd = gendata(vec[ll],n)
       bopt = bropt(dd$train)$opt  
       zz = hist(dd$train,breaks=mybreaks(dd$train,nbr=bopt),plot=F)
       bhist = BagHistfp(xx=dd$train, grid=dd$test, B)
-      modelrash = rash(dd$train, grid = dd$test, nbr = bopt, B)
       modelbagkde <- Bagkde(xx = dd$train, grid = dd$test, B)
       A[ll,]=c(error(dd$dobs,predict_hist(zz,dd$test))[1],
                error(dd$dobs,approxfun(x=zz$mids,y=zz$density)(dd$test))[1],
                error(dd$dobs,onekdeucv(dd$train,dd$test))[1],
                error(dd$dobs,bhist$bh)[1],
                error(dd$dobs,bhist$bhfp)[1],
-               error(dd$dobs,modelbagkde)[1],
-               error(dd$dobs,modelrash)[1])
+               error(dd$dobs,modelbagkde)[1])
       }
     AA=AA+A
   }
@@ -85,32 +74,19 @@ simulations=function(n = 100, M = 10, B = 150){
   print(AA)
 }
 simulations(n = 100, M = 2, B = 15)
-#>                        H         FP        Kde   BagHist     BagFP
-#> normal         0.0071200 0.00438000 0.00574500 0.0198000 0.0044650
-#> chi2_10        0.0003425 0.00011545 0.00008755 0.0007375 0.0001035
-#> MIX_1          0.0187500 0.01236000 0.00360500 0.0227000 0.0216000
-#> MIx_2          0.0066900 0.00641000 0.00475900 0.0055950 0.0128000
-#> CLAW           0.0399500 0.02400000 0.01970000 0.0275000 0.0243500
-#> Triangular     0.0275500 0.02154000 0.01861000 0.1111500 0.0230600
-#> DENS2_rigollet 0.0611500 0.06270000 0.06635000 0.0562500 0.0624000
-#> uniforme       0.2382000 0.14200000 0.10075000 0.3030000 0.0603000
-#> SmooComb       0.0130500 0.00996000 0.00997500 0.0176000 0.0207000
-#> DistBim        0.0381500 0.01520000 0.02325000 0.0248500 0.3570000
-#> DENS1_rigollet 0.0572000 0.05610000 0.06080000 0.0396000 0.0633000
-#> MIX_Unif       0.0200000 0.01141000 0.01860000 0.0237000 0.0240500
-#>                  BagKde       Rash
-#> normal         0.013760 0.00447000
-#> chi2_10        0.000260 0.00011415
-#> MIX_1          0.007930 0.00637500
-#> MIx_2          0.004155 0.00472000
-#> CLAW           0.040650 0.02700000
-#> Triangular     0.057700 0.02135000
-#> DENS2_rigollet 0.059850 0.06135000
-#> uniforme       0.160100 0.10480000
-#> SmooComb       0.013055 0.01214500
-#> DistBim        0.028350 0.02415000
-#> DENS1_rigollet 0.053750 0.05300000
-#> MIX_Unif       0.024000 0.01286000
+#>                       H         FP         Kde   BagHist     BagFP    BagKde
+#> normal         0.014325 0.00782000 0.007382500 0.0217500 6.250e-04 0.0207000
+#> chi2_10        0.000405 0.00023875 0.000127615 0.0009005 8.245e-05 0.0005937
+#> MIX_1          0.020975 0.00717500 0.002630000 0.0142500 1.236e-02 0.0082400
+#> MIx_2          0.008445 0.00695000 0.002850000 0.0066950 7.620e-03 0.0053100
+#> CLAW           0.023650 0.01955000 0.017700000 0.0259500 2.315e-02 0.0218000
+#> Triangular     0.013950 0.00487000 0.004510000 0.0990000 6.790e-03 0.0613000
+#> DENS2_rigollet 0.053550 0.05825000 0.063300000 0.0556500 6.545e-02 0.0525000
+#> uniforme       0.006530 0.00376000 0.028500000 0.1945000 2.785e-02 0.0609000
+#> SmooComb       0.014200 0.00828500 0.008005000 0.0160500 1.690e-02 0.0091900
+#> DistBim        0.099450 0.06185000 0.028580000 0.0528500 3.860e-01 0.0263750
+#> DENS1_rigollet 0.056350 0.05570000 0.056400000 0.0370500 5.715e-02 0.0435500
+#> MIX_Unif       0.013850 0.01060000 0.010560000 0.0181500 2.390e-02 0.0124900
 ```
 
------
+------------------------------------------------------------------------
