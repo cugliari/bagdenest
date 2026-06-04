@@ -1,3 +1,4 @@
+#' @export
 #'@title breaks
 #'
 #'@description This funtion  provides breaks for a density estimator

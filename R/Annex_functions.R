@@ -165,7 +165,7 @@ predict_hist_x = function(hh,x1)	{
   else {
     pos1= which(x1 < breaks)[1] - 1
     pos2 = which(x1 <= breaks)[1] - 1
-    pos = max(pos1,pos2,na.rm=T)
+    pos = max(pos1,pos2,na.rm=TRUE)
     res=intens[pos]
   }
   #if(x1==lims) res = intens[length(breaks)-1]
@@ -212,7 +212,7 @@ ind2=function(x,a,b)  {
   ifelse(x >= a & x <= b, 1,0)
 }
 
-ajustkde=function(numodel=1,n=1000,B=10,test=T)	{
+ajustkde=function(numodel=1,n=1000,B=10,test=TRUE)	{
   # trace les evaluations de kde construits sur echantillon bootstrap
   # l'evaluaion trac?e peut etre celle de l'ech test ou de l'echantillon d'appe
   dd=gendata(numodel,n)
@@ -220,7 +220,7 @@ ajustkde=function(numodel=1,n=1000,B=10,test=T)	{
   if(test) xtest = sort(dd$test) else 	xtest = sort(xx)
   A=matrix(NA,nrow=length(xtest),ncol=B)
   for (i in 1:B)	{
-    db= xx[sample(n,replace=T)]
+    db= xx[sample(n,replace=TRUE)]
     A[,i]= ks::kde(db,bw.nrd(db),eval.points=xtest)$estimate
   }
   matplot(xtest,A,type="l")
@@ -296,7 +296,7 @@ riskhist <- function(obs, m, xlim = c(0, 1)) {
   h      <- 1 / m
   n      <- length(obs)
   breaks <- seq(0, 1, length.out = m + 1)
-  p_hat  <- hist(obs01, plot = FALSE, breaks = breaks, warn.unused = F)$counts / n
+  p_hat  <- hist(obs01, plot = FALSE, breaks = breaks, warn.unused = FALSE)$counts / n
 
   res <- 2 / h / (n - 1) - (n + 1) / (n - 1) / h * sum(p_hat^2)
   return(res) #(m * sum(p_hat^2))
@@ -307,7 +307,7 @@ riskfp <- function(obs, m, xlim = c(0, 1)) {
   h      <- 1 / m
   n      <- length(obs)
   breaks <- seq(0, 1, length.out = m + 1)
-  p_hat  <- hist(obs01, plot = FALSE, breaks = breaks,warn.unused = F)$counts #/ n
+  p_hat  <- hist(obs01, plot = FALSE, breaks = breaks,warn.unused = FALSE)$counts #/ n
 
   vs <- cbind(c(0, 0, p_hat), c(0, - 2 * p_hat, 0), c(p_hat, 0, 0))
 

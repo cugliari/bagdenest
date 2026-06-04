@@ -1,3 +1,4 @@
+#' @export
 #' @title Prediction whith histogram
 #' @description  this function
 #'
