@@ -2,23 +2,38 @@
 % Please edit documentation in R/Bagkde.R
 \name{Bagkde}
 \alias{Bagkde}
-\title{Density estimation with Bagkde}
+\title{Density estimation with bagged kernel density estimators (Bagkde)}
 \usage{
-Bagkde(xx, grid, dobs, B = 10)
+Bagkde(xx, grid, B = 10, bw = bw.ucv)
 }
 \arguments{
-\item{xx}{data vector  for estimator bulding}
+\item{xx}{numeric vector (at least 2 finite values).}
 
-\item{grid}{grid for density evaluation}
+\item{grid}{numeric vector of evaluation points.}
 
-\item{dobs}{density values associated whit test sample}
+\item{B}{number of bootstrap samples (integer >= 1).}
 
-\item{B}{number of histograms to aggregate}
+\item{bw}{bandwidth selector, a function returning a single bandwidth from
+a numeric vector. Defaults to [stats::bw.ucv()], which may warn that the
+minimum occurred at one end of the range on samples with ties.}
 }
 \value{
-estimations
+numeric vector with the density estimated over `grid`.
 }
 \description{
-This function builds Kernel Densities estimators from the bootstrap samples.
-Then averages  the estimates provided  by these estimators.
+Builds kernel density estimators from bootstrap samples of the data and
+averages the estimates.
+}
+\examples{
+set.seed(1)
+x <- rnorm(100)
+Bagkde(x, seq(-3, 3, length.out = 7), B = 10, bw = stats::bw.nrd0)
+}
+\references{
+Bourel, M. and Cugliari, J. (2019). Bagging of density estimators.
+*Computational Statistics*, 34(4), 1849-1869.
+\doi{10.1007/s00180-019-00889-9}
+}
+\seealso{
+[BagHist()], [BagHistfp()]
 }

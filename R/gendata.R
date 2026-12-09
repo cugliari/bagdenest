@@ -1,270 +1,148 @@
-#' @title Data generation whith gendata  function .
+#' Simulated train/test data from reference densities
 #'
-#' @description This function provides the Training set, the Test set and density values
-#' from a distribution law.
-#' @param nummodel number to choose a dristribution low.
-#' @param n sample size .
+#' Draws a training sample and a test sample from one of 21 reference
+#' densities, and returns the true density on the test points. The test
+#' sample is sorted and restricted to `(min(train), max(train)]`, so it can
+#' contain fewer than `n` points.
 #'
-#' @return the training set, the test set and density values .
+#' @param nummodel integer in 1:21 selecting the density:
+#' \tabular{rl}{
+#'   1 \tab standard normal\cr
+#'   2 \tab exponential(1)\cr
+#'   3 \tab chi-squared, 10 df\cr
+#'   4 \tab Student t, 4 df\cr
+#'   5 \tab 0.5 N(-1, 0.3) + 0.5 N(1, 0.3)\cr
+#'   6 \tab 0.25 N(-3, 0.5) + 0.5 N(0, 1) + 0.25 N(3, 0.5)\cr
+#'   7 \tab 0.55 N(-3, 0.5) + 0.35 N(0, 1) + 0.10 N(3, 0.5)\cr
+#'   8 \tab claw (benchden density 23)\cr
+#'   9 \tab smooth comb (benchden density 24)\cr
+#'   10 \tab DENS2 (Rigollet): 0.5 N(0, 1) + 14 uniform bumps\cr
+#'   11 \tab triangular on [0, 2], mode 1\cr
+#'   12 \tab beta(2, 5)\cr
+#'   13 \tab uniform(0, 1)\cr
+#'   14 \tab kurtotic (nor1mix `MW.nm4`)\cr
+#'   15 \tab asymmetric claw (`MW.nm12`)\cr
+#'   16 \tab asymmetric double claw (`MW.nm13`)\cr
+#'   17 \tab smooth comb (`MW.nm14`)\cr
+#'   18 \tab discrete comb (`MW.nm15`)\cr
+#'   19 \tab distant bimodal (`MW.nm16`)\cr
+#'   20 \tab DENS1 (Rigollet): 0.5 N(0, 1) + 10 uniform bumps\cr
+#'   21 \tab 0.5 U(-2, -1) + 0.5 U(1, 2)
+#' }
+#' @param n sample size.
 #'
+#' @details Models 8 and 9 need the suggested package \pkg{benchden}; models
+#'   14 to 19 need \pkg{nor1mix}. Mixture components receive exactly
+#'   `n * weight` points (largest-remainder rounding), so the training sample
+#'   always has `n` points.
+#'
+#' @return A list with the training sample `train`, the sorted test sample
+#'   `test` and the true density values `dobs` at `test`.
+#' @references
+#' Bourel, M. and Cugliari, J. (2019). Bagging of density estimators.
+#' *Computational Statistics*, 34(4), 1849-1869.
+#' \doi{10.1007/s00180-019-00889-9}
+#'
+#' Berlinet, A. and Devroye, L. (1994). A comparison of kernel density
+#' estimates. *Publications de l'Institut de Statistique de l'Universite de
+#' Paris*, 38(3), 3-59. (`benchden` densities.)
+#'
+#' Marron, J. S. and Wand, M. P. (1992). Exact mean integrated squared error.
+#' *The Annals of Statistics*, 20(2), 712-736. (`nor1mix` densities.)
 #' @export
-#' @import stats  nor1mix
 #' @examples
-#' gendata(10,100)
-#'
-gendata= function(nummodel = 1, n = 100)
-{
-  #NORMALE STANDARD
-  if(nummodel == 1)	{
-    train <- rnorm(n)
-    minm  <- min(train)
-    maxm  <- max(train)
-    test  <- sort(rnorm(n))
-    test  <- test[ (test <= maxm) & (test> minm)]
-    dobs  <- dnorm(test)
+#' set.seed(1)
+#' d <- gendata(1, 100)
+#' str(d)
+gendata <- function(nummodel = 1, n = 100) {
+  if (!is.numeric(nummodel) || length(nummodel) != 1L ||
+      !nummodel %in% 1:21) {
+    stop("`nummodel` must be an integer between 1 and 21", call. = FALSE)
+  }
+  if (!is.numeric(n) || length(n) != 1L || is.na(n) || n < 1) {
+    stop("`n` must be a positive number", call. = FALSE)
+  }
+  n <- floor(n)
+
+  model <- gendata_model(nummodel)
+  train <- model$r(n)
+  minm  <- min(train)
+  maxm  <- max(train)
+  test  <- sort(model$r(n))
+  test  <- test[(test <= maxm) & (test > minm)]
+
+  list(train = train, test = test, dobs = model$d(test))
+}
+
+# Sampler `r(n)` and density `d(x)` of reference model `k`.
+gendata_model <- function(k) {
+  mix_norm <- function(w, mu, sd) {
+    list(
+      r = function(n) {
+        rmixture(n, w, Map(function(m, s) function(k) rnorm(k, m, s), mu, sd))
+      },
+      d = function(x) {
+        dmixture(x, w, Map(function(m, s) function(z) dnorm(z, m, s), mu, sd))
+      }
+    )
+  }
+  # 0.5 N(0, 1) + equal-weight uniform bumps on (lo, up)
+  bumps <- function(lo, up) {
+    w <- c(0.5, rep(0.5 / length(lo), length(lo)))
+    list(
+      r = function(n) {
+        rmixture(n, w, c(list(function(k) rnorm(k)),
+                         Map(function(a, b) function(k) runif(k, a, b),
+                             lo, up)))
+      },
+      d = function(x) {
+        dmixture(x, w, c(list(dnorm),
+                         Map(function(a, b) function(z) dunif(z, a, b),
+                             lo, up)))
+      }
+    )
+  }
+  nor1mix_model <- function(name) {
+    need_pkg("nor1mix", "by gendata() for models 14 to 19")
+    obj <- getExportedValue("nor1mix", name)
+    list(r = function(n) nor1mix::rnorMix(n, obj),
+         d = function(x) nor1mix::dnorMix(x, obj))
+  }
+  benchden_model <- function(num) {
+    need_pkg("benchden", "by gendata() for models 8 and 9")
+    list(r = function(n) benchden::rberdev(n, num),
+         d = function(x) benchden::dberdev(x, num))
   }
 
-  #EXPONENTIELLE e^{-x}
-  if(nummodel==2) {
-    train = rexp(n)
-    minm = min(train)
-    maxm = max(train)
-    test=sort(rexp(n))
-    test = test[ (test <= maxm) & (test> minm)]
-    dobs = dexp(test)
-  }
-
-  #CHI CARRE 10 degr?s de libert?.
-  if(nummodel==3) {
-    train=rchisq(n,10)
-    minm = min(train)
-    maxm = max(train)
-    test=sort(rchisq(n,10))
-    test = test[ (test <= maxm) & (test> minm)]
-    dobs=dchisq(test,10)
-  }
-
-  #t-STUDENT 4 degr?s de libert?.
-  if(nummodel==4) {
-    train=rt(n,4)
-    minm = min(train)
-    maxm = max(train)
-    test=sort(rt(n,4))
-    test = test[ (test <= maxm) & (test> minm)]
-    dobs=dt(test,4)
-  }
-
-
-  #MELANGE NORMALES 0.5N(-1,0.3)+0.5N(1,0.3)
-  if(nummodel==5) {
-    prop=0.5
-    mu1=-1
-    sig1=0.3
-    mu2=1
-    sig2=0.3
-    train=melange(n,prop,mu1,sig1,mu2,sig2)
-    minm = min(train)
-    maxm = max(train)
-    test = sort(melange(n,prop,mu1,sig1,mu2,sig2))
-    test = test[ (test <= maxm) & (test> minm)]
-    dobs=mel(test,prop,mu1,sig1,mu2,sig2)
-  }
-
-  if(nummodel==6) {
-    train= c(rnorm(n*0.25,-3,0.5),rnorm(n*0.5,0,1),rnorm(n*0.25,3,0.5))
-    minm = min(train)
-    maxm = max(train)
-    test= sort(c(rnorm(n*0.25,-3,0.5),rnorm(n*0.5,0,1),rnorm(n*0.25,3,0.5)))
-    test = test[ (test <= maxm) & (test> minm)]
-    dobs=0.25*dnorm(test,-3,0.5) + 0.5*dnorm(test,0,1) + 0.25*dnorm(test,3,0.5)
-  }
-
-
-  #MELANGE NORMALES 0.55N(-3,0.5)+0.35N(0,1)+0.1*N(3,0.5)
-  if(nummodel==7) {
-    train= c(rnorm(n*0.55,-3,0.5),rnorm(n*0.35,0,1),rnorm(n*0.10,3,0.5))
-    minm = min(train)
-    maxm = max(train)
-    test= sort(c(rnorm(n*0.55,-3,0.5),rnorm(n*0.35,0,1),rnorm(n*0.10,3,0.5)))
-    test = test[ (test <= maxm) & (test> minm)]
-    dobs=0.55*dnorm(test,-3,0.5) + 0.35*dnorm(test,0,1) + 0.1*dnorm(test,3,0.5)
-  }
-
-
-  #CLAW DENSITY . IL FAUT TELECHARGER LE PAQUET BENCHDEN, c'est le numero 23.
-  if(nummodel==8) {
-    train = benchden::rberdev(n,23)
-    minm = min(train)
-    maxm = max(train)
-    test = sort(benchden::rberdev(n,23))
-    test = test[ (test <= maxm) & (test> minm)]
-    dobs = benchden::dberdev(test,23)
-  }
-
-  #SMOOTH COMB DENSITY . IL FAUT TELECHARGER LE PAQUET BENCHDEN, c'est le numero 24.
-  if(nummodel==9) {
-    train = benchden::rberdev(n,24)
-    minm = min(train)
-    maxm = max(train)
-    test = sort(benchden::rberdev(n,24))
-    test = test[ (test <= maxm) & (test> minm)]
-    dobs = benchden::dberdev(test,24)
-  }
-
-  # DENS1 rigollet. C'est un melange 0.5 N(0,1) + 0.5 \sum \limits_{i=1}^{10} \bold{1}_{\left(\frac{2(i-1)}{T},\frac{2i-1}{T}  \right]}
-  #if(nummodel==10) {
-  #	mm = rnorm(n*0.5,0,1)
-  #	minm = min(mm)
-  #	maxm = max(mm)
-  #	borneinf = seq(0,1.8,0.2)
-  #	bornesup = seq(0.1,1.9,0.2)
-  #	for(j in  1:length(borneinf)) mm = c(mm,runif(n*0.05, borneinf[j],bornesup[j]))
-  #	test = rnorm(n*0.5,0,1)
-  #	for(j in  1:length(borneinf)) test = c(test,runif(n*0.05, borneinf[j],bornesup[j]))
-  #	test = sort(test)
-  #	test = test[ (test <= maxm) & (test> minm)]
-  #	tot = 0
-  #	for(j in  1:length(borneinf)) tot = tot +  ind(test,borneinf[j],bornesup[j])
-  #	dobs= 0.5* (dnorm(test) + tot)
-
-  # DENS2 rigollet. C'est un melange 0.5 N(0,1) + 0.5 \sum \limits_{i=1}^{14} \bold{1}_{\left(\frac{2(i-1)}{T},\frac{2i-1}{T}  \right]}
-  if(nummodel==10) {
-    train = rnorm(n*0.5,0,1)
-    minm = min(train)
-    maxm = max(train)
-    borneinf = seq(0,26/14,1/7)
-    bornesup = seq(1/14,27/14,1/7)
-    for(j in  1:length(borneinf)) train = c(train,runif(n/28, borneinf[j],bornesup[j]))
-    test = rnorm(n*0.5,0,1)
-    for(j in  1:length(borneinf)) test = c(test,runif(n/28, borneinf[j],bornesup[j]))
-    test = sort(test)
-    test = test[ (test <= maxm) & (test> minm)]
-    tot = 0
-    for(j in  1:length(borneinf)) tot = tot + ind(test,borneinf[j],bornesup[j])
-    dobs = 0.5 * (dnorm(test) + tot)
-
-    #
-    #		dobs = 0.5*dnorm(sort(test),0,1)+(1/28)*dunif(sort(test),0,1/14)+(1/28)*dunif(sort(test),2/14,3/14)+(1/28)*dunif(sort(test),4/14,5/14)+(1/28)*dunif(sort(test),6/14,7/14)+(1/28)*dunif(sort(test),8/14,9/14)
-    #		+(1/28)*dunif(sort(test),10/14,11/14)+(1/28)*dunif(sort(test),12/14,13/14)+(1/28)*dunif(sort(test),1,15/14)+(1/28)*dunif(sort(test),16/14,17/14)+(1/28)*dunif(sort(test),18/14,19/14)+(1/28)*dunif(sort(test),20/14,21/14)
-    #		+(1/28)*dunif(sort(test),22/14,23/14)+(1/28)*dunif(sort(test),24/14,25/14)+(1/28)*dunif(sort(test),26/14,27/14)
-  }
-
-  #Triangulaire [0,2] max en 1.
-  if(nummodel==11) {
-    train = rtriangle(n,0,2,1)
-    minm = min(train)
-    maxm = max(train)
-    test=sort(rtriangle(n,0,2,1))
-    test = test[ (test <= maxm) & (test> minm)]
-    dobs = dtriangle(test,0,2,1)
-  }
-
-
-  #Beta 2,5.
-  if(nummodel==12) {
-    train = rbeta(n,2,5)
-    minm = min(train)
-    maxm = max(train)
-    test=sort(rbeta(n,2,5))
-    test = test[ (test <= maxm) & (test> minm)]
-    dobs = dbeta(test,2,5)
-  }
-
-  #uniforme 0-1
-  if(nummodel==13) {
-    train = runif(n,0,1)
-    minm = min(train)
-    maxm = max(train)
-    test=sort(runif(n,0,1))
-    test = test[ (test <= maxm) & (test> minm)]
-    dobs = dunif(test,0,1)
-  }
-
-  #Kurtotic
-  if(nummodel==14) {
-    train = nor1mix::rnorMix(n, MW.nm4)
-    minm = min(train)
-    maxm = max(train)
-    test = sort(nor1mix::rnorMix(n, MW.nm4))
-    test = test[ (test <= maxm) & (test> minm)]
-    dobs = nor1mix::dnorMix(test, MW.nm4)
-  }
-  #AsimClaw
-  if(nummodel==15) {
-    train = nor1mix::rnorMix(n, MW.nm12)
-    minm = min(train)
-    maxm = max(train)
-    test = sort(nor1mix::rnorMix(n, MW.nm12))
-    test = test[ (test <= maxm) & (test> minm)]
-    dobs = nor1mix::dnorMix(test, MW.nm12)
-  }
-  #AsimDoubleClaw
-  if(nummodel==16) {
-    train = nor1mix::rnorMix(n, MW.nm13)
-    minm = min(train)
-    maxm = max(train)
-    test = sort(nor1mix::rnorMix(n, MW.nm13))
-    test = test[ (test <= maxm) & (test> minm)]
-    dobs = nor1mix::dnorMix(test, MW.nm13)
-  }
-
-  #SmooComb
-  if(nummodel==17) {
-    train = nor1mix::rnorMix(n, MW.nm14)
-    minm = min(train)
-    maxm = max(train)
-    test = sort(nor1mix::rnorMix(n, MW.nm14))
-    test = test[ (test <= maxm) & (test> minm)]
-    dobs = nor1mix::dnorMix(test, MW.nm14)
-  }
-
-  #DistComb
-  if(nummodel==18) {
-    train = nor1mix::rnorMix(n, MW.nm15)
-    minm = min(train)
-    maxm = max(train)
-    test = sort(nor1mix::rnorMix(n, MW.nm15))
-    test = test[ (test <= maxm) & (test> minm)]
-    dobs = nor1mix::dnorMix(test, MW.nm15)
-  }
-
-  #DistBim
-  if(nummodel==19) {
-    train = nor1mix::rnorMix(n, MW.nm16)
-    minm = min(train)
-    maxm = max(train)
-    test = sort(nor1mix::rnorMix(n, MW.nm16))
-    test = test[ (test <= maxm) & (test> minm)]
-    dobs = nor1mix::dnorMix(test, MW.nm16)
-  }
-
-
-  #  DENS1 rigollet. C'est un melange 0.5 N(0,1) + 0.5 \sum \limits_{i=1}^{10} \bold{1}_{\left(\frac{2(i-1)}{T},\frac{2i-1}{T}  \right]}
-  if(nummodel==20) {
-    train = rnorm(n*0.5,0,1)
-    minm = min(train)
-    maxm = max(train)
-    borneinf = seq(0,1.8,0.2)
-    bornesup = seq(0.1,1.9,0.2)
-    for(j in  1:length(borneinf)) train = c(train,runif(n*0.05, borneinf[j],bornesup[j]))
-    test = rnorm(n*0.5,0,1)
-    for(j in  1:length(borneinf)) test = c(test,runif(n*0.05, borneinf[j],bornesup[j]))
-    test = sort(test)
-    test = test[ (test <= maxm) & (test> minm)]
-    tot = 0
-    for(j in  1:length(borneinf)) tot = tot +  ind(test,borneinf[j],bornesup[j])
-    dobs= 0.5* (dnorm(test) + tot)
-  }
-  #Mezcla uniformes
-  if(nummodel==21) {
-    train= c(runif(n*0.5,-2,-1),runif(n*0.5,1,2))
-    minm = min(train)
-    maxm = max(train)
-    test= sort(c(runif(n*0.5,-2,-1),runif(n*0.5,1,2)))
-    test = test[ (test <= maxm) & (test> minm)]
-    dobs=0.5*dunif(test,-2,-1) + 0.5*dunif(test,1,2)
-  }
-
-
-  list(train=train,test=test,dobs=dobs)
+  switch(
+    as.character(k),
+    "1"  = list(r = rnorm, d = dnorm),
+    "2"  = list(r = rexp, d = dexp),
+    "3"  = list(r = function(n) rchisq(n, 10), d = function(x) dchisq(x, 10)),
+    "4"  = list(r = function(n) rt(n, 4), d = function(x) dt(x, 4)),
+    "5"  = mix_norm(c(0.5, 0.5), c(-1, 1), c(0.3, 0.3)),
+    "6"  = mix_norm(c(0.25, 0.5, 0.25), c(-3, 0, 3), c(0.5, 1, 0.5)),
+    "7"  = mix_norm(c(0.55, 0.35, 0.10), c(-3, 0, 3), c(0.5, 1, 0.5)),
+    "8"  = benchden_model(23),
+    "9"  = benchden_model(24),
+    "10" = bumps(seq(0, 26 / 14, 1 / 7), seq(1 / 14, 27 / 14, 1 / 7)),
+    "11" = list(r = function(n) rtriangle(n, 0, 2, 1),
+                d = function(x) dtriangle(x, 0, 2, 1)),
+    "12" = list(r = function(n) rbeta(n, 2, 5), d = function(x) dbeta(x, 2, 5)),
+    "13" = list(r = function(n) runif(n, 0, 1),
+                d = function(x) dunif(x, 0, 1)),
+    "14" = nor1mix_model("MW.nm4"),
+    "15" = nor1mix_model("MW.nm12"),
+    "16" = nor1mix_model("MW.nm13"),
+    "17" = nor1mix_model("MW.nm14"),
+    "18" = nor1mix_model("MW.nm15"),
+    "19" = nor1mix_model("MW.nm16"),
+    "20" = bumps(seq(0, 1.8, 0.2), seq(0.1, 1.9, 0.2)),
+    "21" = list(
+      r = function(n) rmixture(n, c(0.5, 0.5),
+                               list(function(k) runif(k, -2, -1),
+                                    function(k) runif(k, 1, 2))),
+      d = function(x) 0.5 * dunif(x, -2, -1) + 0.5 * dunif(x, 1, 2)
+    )
+  )
 }

@@ -2,28 +2,35 @@
 % Please edit documentation in R/BagHist.R
 \name{BagHist}
 \alias{BagHist}
-\title{Density Estimation with Bagged Histograms (BagHist)}
+\title{Density estimation with bagged histograms (BagHist)}
 \usage{
 BagHist(xx, grid, B = 10)
 }
 \arguments{
-\item{xx}{numeric vector.}
+\item{xx}{numeric vector (at least 2 finite values).}
 
-\item{grid}{numeric vector used for evaluation}
+\item{grid}{numeric vector of evaluation points.}
 
-\item{B}{number of bootstrap samples.}
+\item{B}{number of bootstrap samples (integer >= 1).}
 }
 \value{
-numeric vector with the density estimated over the given grid using BagHist
-
-estimation
+numeric vector with the density estimated over `grid`.
 }
 \description{
-Estimate the density of a univariate data vector using BagHist. First,
-obtain bootstrap samples of the input vector data. For each sample, a histogram is
-computed using an optimized number of break points. The BagHist estimation is the mean of the individual histograms.
+Estimates the density of a univariate sample. Bootstrap samples are drawn
+from the data; for each one a histogram is computed with a number of bins
+chosen by [bropt()]. The estimate is the average of the histograms.
 }
 \examples{
+set.seed(1)
 x <- rnorm(100)
 BagHist(x, seq(-6, 6, length.out = 100), B = 50)
+}
+\references{
+Bourel, M. and Cugliari, J. (2019). Bagging of density estimators.
+*Computational Statistics*, 34(4), 1849-1869.
+\doi{10.1007/s00180-019-00889-9}
+}
+\seealso{
+[BagHistfp()], [Bagkde()]
 }

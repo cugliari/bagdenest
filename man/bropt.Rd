@@ -2,17 +2,29 @@
 % Please edit documentation in R/bropt.R
 \name{bropt}
 \alias{bropt}
-\title{Choose optimal number of classes (breaks)}
+\title{Optimal number of histogram bins}
 \usage{
 bropt(x)
 }
 \arguments{
-\item{x}{A numeric vector of observations}
+\item{x}{numeric vector of observations (at least 2, finite).}
 }
 \value{
-A list containing the optimal number of classes
- optimal number of classes (breaks)
+A list with element `opt`, the optimal number of bins.
 }
 \description{
-Choose optimal number of classes (breaks)
+Chooses the number of bins in `2:(5 * floor(sqrt(n)))` minimising the
+leave-one-out (cross-validation) risk estimate of the histogram.
+}
+\examples{
+set.seed(1)
+bropt(rnorm(100))
+}
+\references{
+Wasserman, L. (2006). *All of Nonparametric Statistics*. Springer.
+(Section 6.2, cross-validation for histograms.)
+
+Bourel, M. and Cugliari, J. (2019). Bagging of density estimators.
+*Computational Statistics*, 34(4), 1849-1869.
+\doi{10.1007/s00180-019-00889-9}
 }

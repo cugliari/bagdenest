@@ -2,23 +2,36 @@
 % Please edit documentation in R/tube_KDE.R
 \name{tube_KDE}
 \alias{tube_KDE}
-\title{Construction of a variability band with kernel density estimators.}
+\title{Variability band with bagged kernel density estimators}
 \usage{
-tube_KDE(data, B = 10, conf = c(0.05, 0.95))
+tube_KDE(data, B = 10, conf = c(0.05, 0.95), bw = bw.ucv)
 }
 \arguments{
-\item{data}{ata of test sample and learning  (data$learn and data$test).
-test sample must be sorted  (sort(data$test)).}
+\item{data}{list with the training sample `data$train` and the evaluation
+grid `data$test` (sorted), e.g. as returned by [gendata()].}
 
-\item{B}{Number of bootstrap replications}
+\item{B}{number of bootstrap replications (integer >= 2).}
 
-\item{conf}{vector of the confidence threshold}
+\item{conf}{lower and upper quantile probabilities of the band.}
+
+\item{bw}{bandwidth selector, see [Bagkde()].}
 }
 \value{
-The vector of values of the aggregated version of a kernel density estimator, a matrix of predictions
-        of kernel density estimator, matrix of the lower edge and the upper edge of a variability band.
+A list with `punctual`, `bunch` and `tube`, see [tube_hist()].
 }
 \description{
-At each step, this function takes a new set of data, builds
-             a kernel density estimator, predicts and aggregates.
+At each of `B` steps a bootstrap sample of the training data is drawn, a
+kernel density estimator is built and evaluated on the test grid. The
+estimates are aggregated and a variability band is obtained with
+[baseboot()].
+}
+\examples{
+set.seed(1)
+d <- gendata(1, 100)
+str(tube_KDE(d, B = 10, bw = stats::bw.nrd0))
+}
+\references{
+Bourel, M. and Cugliari, J. (2019). Bagging of density estimators.
+*Computational Statistics*, 34(4), 1849-1869.
+\doi{10.1007/s00180-019-00889-9}
 }
