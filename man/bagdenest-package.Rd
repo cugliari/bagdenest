@@ -17,7 +17,8 @@ with tools to build variability bands and to simulate test densities.
   \item [BagHist()], [BagHistfp()], [Bagkde()]: bagged estimators.
   \item [tube_hist()], [tube_fp()], [tube_KDE()], [tube_KDEsm()],
     [tube_wass()]: variability / confidence bands.
-  \item [gendata()]: simulated train/test samples from 21 reference densities.
+  \item [gendata()]: simulated train/test samples from 21 reference
+  densities.
   \item [error()]: ISE and log-likelihood criteria.
 }
 }

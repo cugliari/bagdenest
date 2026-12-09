@@ -30,9 +30,9 @@ test_that("gendata uses the stated distribution", {
   expect_equal(sd(d$train), 1, tolerance = 0.1)
   expect_equal(d$dobs, dnorm(d$test))
   set.seed(2)
-  tr <- bagdenest:::rtriangle(5000, 0, 2, 1)
+  tr <- rtriangle(5000, 0, 2, 1)
   expect_equal(mean(tr), 1, tolerance = 0.05)
-  expect_equal(bagdenest:::dtriangle(c(-1, 1, 3), 0, 2, 1), c(0, 1, 0))
+  expect_equal(dtriangle(c(-1, 1, 3), 0, 2, 1), c(0, 1, 0))
 })
 
 test_that("optional-package models work when available", {

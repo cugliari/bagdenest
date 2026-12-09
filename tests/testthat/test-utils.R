@@ -17,7 +17,8 @@ test_that("mybreaks spans the data and handles constant data", {
 test_that("bropt validates input and returns a bin count", {
   set.seed(1)
   opt <- bropt(rnorm(100))$opt
-  expect_true(opt >= 2 && opt <= 50)
+  expect_gte(opt, 2)
+  expect_lte(opt, 50)
   expect_error(bropt(1), "length >= 2")
   expect_error(bropt(c(1, NA, 3)), "finite")
   expect_silent(bropt(rep(2, 20)))

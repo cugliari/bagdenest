@@ -1,7 +1,7 @@
 # Internal helpers: input checks, histogram risks, plotting, triangular law.
 
 check_sample <- function(x, name = "xx", min_n = 2L) {
-  if (!is.numeric(x) || length(x) < min_n || anyNA(x) || any(!is.finite(x))) {
+  if (!is.numeric(x) || length(x) < min_n || !all(is.finite(x))) {
     stop("`", name, "` must be a finite numeric vector of length >= ", min_n,
          call. = FALSE)
   }
@@ -9,8 +9,9 @@ check_sample <- function(x, name = "xx", min_n = 2L) {
 }
 
 check_B <- function(B, min_B = 1L) {
-  if (!is.numeric(B) || length(B) != 1L || is.na(B) || B < min_B ||
-      B != floor(B)) {
+  ok <- is.numeric(B) && length(B) == 1L && isTRUE(B >= min_B) &&
+    isTRUE(B == floor(B))
+  if (!ok) {
     stop("`B` must be a single integer >= ", min_B, call. = FALSE)
   }
   invisible(B)
@@ -91,10 +92,13 @@ rtriangle <- function(n, a = 0, b = 1, c = 0.5) {
 }
 
 dtriangle <- function(x, a = 0, b = 1, c = 0.5) {
-  ifelse(x < a | x > b, 0,
-         ifelse(x < c, 2 * (x - a) / ((b - a) * (c - a)),
-                ifelse(x == c, 2 / (b - a),
-                       2 * (b - x) / ((b - a) * (b - c)))))
+  d <- numeric(length(x))
+  left  <- x >= a & x < c
+  right <- x > c & x <= b
+  d[left]  <- 2 * (x[left] - a) / ((b - a) * (c - a))
+  d[x == c] <- 2 / (b - a)
+  d[right] <- 2 * (b - x[right]) / ((b - a) * (b - c))
+  d
 }
 
 # Sample n points from a finite mixture. Component sizes are allocated with the

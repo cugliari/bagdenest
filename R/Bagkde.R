@@ -28,7 +28,8 @@ Bagkde <- function(xx, grid, B = 10, bw = bw.ucv) {
   kk <- 0
   for (i in seq_len(B)) {
     xb  <- xx[sample(n, replace = TRUE)]
-    kk0 <- ks::kde(xb, h = suppressWarnings(bw(xb)), eval.points = grid)$estimate
+    h <- suppressWarnings(bw(xb))
+    kk0 <- ks::kde(xb, h = h, eval.points = grid)$estimate
     kk  <- kk + kk0
   }
   kk / B

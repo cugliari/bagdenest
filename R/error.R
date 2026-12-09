@@ -21,7 +21,11 @@
 #' @export
 error <- function(obs, prev, digits = 3) {
   er1 <- mean((obs - prev)^2, na.rm = TRUE)
-  er2 <- if (any(prev <= 0, na.rm = TRUE)) -Inf else sum(log(prev), na.rm = TRUE)
+  er2 <- if (any(prev <= 0, na.rm = TRUE)) {
+    -Inf
+  } else {
+    sum(log(prev), na.rm = TRUE)
+  }
   res <- c(er1, er2)
   if (is.null(digits)) res else signif(res, digits)
 }
