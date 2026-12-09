@@ -2,23 +2,68 @@
 % Please edit documentation in R/gendata.R
 \name{gendata}
 \alias{gendata}
-\title{Data generation whith gendata  function .}
+\title{Simulated train/test data from reference densities}
 \usage{
 gendata(nummodel = 1, n = 100)
 }
 \arguments{
-\item{nummodel}{number to choose a dristribution low.}
+\item{nummodel}{integer in 1:21 selecting the density:
+\tabular{rl}{
+  1 \tab standard normal\cr
+  2 \tab exponential(1)\cr
+  3 \tab chi-squared, 10 df\cr
+  4 \tab Student t, 4 df\cr
+  5 \tab 0.5 N(-1, 0.3) + 0.5 N(1, 0.3)\cr
+  6 \tab 0.25 N(-3, 0.5) + 0.5 N(0, 1) + 0.25 N(3, 0.5)\cr
+  7 \tab 0.55 N(-3, 0.5) + 0.35 N(0, 1) + 0.10 N(3, 0.5)\cr
+  8 \tab claw (benchden density 23)\cr
+  9 \tab smooth comb (benchden density 24)\cr
+  10 \tab DENS2 (Rigollet): 0.5 N(0, 1) + 14 uniform bumps\cr
+  11 \tab triangular on [0, 2], mode 1\cr
+  12 \tab beta(2, 5)\cr
+  13 \tab uniform(0, 1)\cr
+  14 \tab kurtotic (nor1mix `MW.nm4`)\cr
+  15 \tab asymmetric claw (`MW.nm12`)\cr
+  16 \tab asymmetric double claw (`MW.nm13`)\cr
+  17 \tab smooth comb (`MW.nm14`)\cr
+  18 \tab discrete comb (`MW.nm15`)\cr
+  19 \tab distant bimodal (`MW.nm16`)\cr
+  20 \tab DENS1 (Rigollet): 0.5 N(0, 1) + 10 uniform bumps\cr
+  21 \tab 0.5 U(-2, -1) + 0.5 U(1, 2)
+}}
 
-\item{n}{sample size .}
+\item{n}{sample size.}
 }
 \value{
-the training set, the test set and density values .
+A list with the training sample `train`, the sorted test sample
+  `test` and the true density values `dobs` at `test`.
 }
 \description{
-This function provides the Training set, the Test set and density values
-from a distribution law.
+Draws a training sample and a test sample from one of 21 reference
+densities, and returns the true density on the test points. The test
+sample is sorted and restricted to `(min(train), max(train)]`, so it can
+contain fewer than `n` points.
+}
+\details{
+Models 8 and 9 need the suggested package \pkg{benchden}; models
+  14 to 19 need \pkg{nor1mix}. Mixture components receive exactly
+  `n * weight` points (largest-remainder rounding), so the training sample
+  always has `n` points.
 }
 \examples{
-gendata(10,100)
+set.seed(1)
+d <- gendata(1, 100)
+str(d)
+}
+\references{
+Bourel, M. and Cugliari, J. (2019). Bagging of density estimators.
+*Computational Statistics*, 34(4), 1849-1869.
+\doi{10.1007/s00180-019-00889-9}
 
+Berlinet, A. and Devroye, L. (1994). A comparison of kernel density
+estimates. *Publications de l'Institut de Statistique de l'Universite de
+Paris*, 38(3), 3-59. (`benchden` densities.)
+
+Marron, J. S. and Wand, M. P. (1992). Exact mean integrated squared error.
+*The Annals of Statistics*, 20(2), 712-736. (`nor1mix` densities.)
 }

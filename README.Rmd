@@ -12,72 +12,83 @@ knitr::opts_chunk$set(
   out.width = "100%"
 )
 ```
+
 # bagdenest
 
-***
-
 <!-- badges: start -->
+[![R-CMD-check](https://github.com/cugliari/bagdenest/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/cugliari/bagdenest/actions/workflows/R-CMD-check.yaml)
+[![Codecov test coverage](https://codecov.io/gh/cugliari/bagdenest/branch/master/graph/badge.svg)](https://app.codecov.io/gh/cugliari/bagdenest)
 <!-- badges: end -->
 
-The goal of *bagdenest* is to provide density estimation by averaging classical density estimators
-such as the histogram, the frequency polygon and the kernel density estimators
-obtained over different bootstrap samples of the original data.
-
-***
-
-### License 
-This package is free and open source software, licensed under GPL-3.
-
-***
+The goal of *bagdenest* is to provide density estimation by averaging classical
+density estimators such as the histogram, the frequency polygon and the kernel
+density estimators obtained over different bootstrap samples of the original
+data. It implements the methods of Bourel and Cugliari (2019).
 
 ### Installation
 
-* You can install (comming soon) the released version of bagdenest from [CRAN](https://CRAN.R-project.org) with:
+The package is not yet on CRAN. Install the development version from GitHub:
 
 ``` r
-install.packages("bagdenest")
+# install.packages("remotes")
+remotes::install_github("cugliari/bagdenest")
 ```
 
-* And the development version from [GitHub](https://github.com/) with:
-
-``` r
-# install.packages("devtools")
-devtools::install_github("cugliari/bagdenest")
-```
-***
 ### Example
 
-This is a basic example which shows you how to display densities estimator errors using *bagdenest*:
-
-```{r example,warning=FALSE}
+```{r quick}
 library(bagdenest)
-
-simulations=function(n = 100, M = 10, B = 150){
-  vec = c(1,3,5,7,8,11,10,13,17,19,20,21)
-  AA = matrix(0, nrow = length(vec), ncol = 6)
-  colnames(AA)=c("H","FP","Kde", "BagHist", "BagFP", "BagKde")
-  rownames(AA)=c("normal","chi2_10","MIX_1","MIx_2","CLAW","Triangular",
-                 "DENS2_rigollet","uniforme","SmooComb","DistBim","DENS1_rigollet","MIX_Unif")
-  for(i in 1:M){
-    A = matrix(NA, nrow = length(vec), ncol = 6)
-    for(ll in 1:length(vec)){
-      dd = gendata(vec[ll],n)
-      bopt = bropt(dd$train)$opt  
-      zz = hist(dd$train,breaks=mybreaks(dd$train,nbr=bopt),plot=F)
-      bhist = BagHistfp(xx=dd$train, grid=dd$test, B)
-      modelbagkde <- Bagkde(xx = dd$train, grid = dd$test, B)
-      A[ll,]=c(error(dd$dobs,predict_hist(zz,dd$test))[1],
-               error(dd$dobs,approxfun(x=zz$mids,y=zz$density)(dd$test))[1],
-               error(dd$dobs,onekdeucv(dd$train,dd$test))[1],
-               error(dd$dobs,bhist$bh)[1],
-               error(dd$dobs,bhist$bhfp)[1],
-               error(dd$dobs,modelbagkde)[1])
-      }
-    AA=AA+A
-  }
-  AA=AA/M
-  print(AA)
-}
-simulations(n = 100, M = 2, B = 15)
+set.seed(1)
+dd <- gendata(nummodel = 5, n = 200)
+fit <- Bagkde(xx = dd$train, grid = dd$test, B = 20)
+error(dd$dobs, fit)
 ```
-***
+
+A small simulation comparing the plain and the bagged estimators:
+
+```{r example, warning=FALSE}
+simulations <- function(n = 100, M = 10, B = 150) {
+  vec <- c(1, 3, 5, 7, 8, 11, 10, 13, 17, 19, 20, 21)
+  AA <- matrix(0, nrow = length(vec), ncol = 6)
+  colnames(AA) <- c("H", "FP", "Kde", "BagHist", "BagFP", "BagKde")
+  rownames(AA) <- c("normal", "chi2_10", "MIX_1", "MIX_2", "CLAW", "Triangular",
+                    "DENS2_rigollet", "uniforme", "SmooComb", "DistBim",
+                    "DENS1_rigollet", "MIX_Unif")
+  for (i in seq_len(M)) {
+    A <- matrix(NA, nrow = length(vec), ncol = 6)
+    for (ll in seq_along(vec)) {
+      dd <- gendata(vec[ll], n)
+      bopt <- bropt(dd$train)$opt
+      zz <- hist(dd$train, breaks = mybreaks(dd$train, nbr = bopt), plot = FALSE)
+      bhist <- BagHistfp(xx = dd$train, grid = dd$test, B)
+      modelbagkde <- Bagkde(xx = dd$train, grid = dd$test, B = B)
+      A[ll, ] <- c(error(dd$dobs, predict_hist(zz, dd$test))[1],
+                   error(dd$dobs, approxfun(x = zz$mids, y = zz$density)(dd$test))[1],
+                   error(dd$dobs, onekdeucv(dd$train, dd$test))[1],
+                   error(dd$dobs, bhist$bh)[1],
+                   error(dd$dobs, bhist$bhfp)[1],
+                   error(dd$dobs, modelbagkde)[1])
+    }
+    AA <- AA + A
+  }
+  AA / M
+}
+set.seed(1)
+suppressWarnings(round(simulations(n = 100, M = 2, B = 15), 3))
+```
+
+See `vignette("bagdenest")` for more.
+
+### Citation
+
+```r
+citation("bagdenest")
+```
+
+Bourel, M. and Cugliari, J. (2019). Bagging of density estimators.
+*Computational Statistics*, 34(4), 1849-1869.
+[doi:10.1007/s00180-019-00889-9](https://doi.org/10.1007/s00180-019-00889-9)
+
+### License
+
+GPL-3.

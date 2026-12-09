@@ -2,24 +2,39 @@
 % Please edit documentation in R/baseboot.R
 \name{baseboot}
 \alias{baseboot}
-\title{Variability band}
+\title{Variability band from bootstrap replicates}
 \usage{
 baseboot(x, pointwise, bunch, conf = c(0.05, 0.95), plot = FALSE)
 }
 \arguments{
-\item{x}{data vector}
+\item{x}{evaluation points (only used for plotting).}
 
-\item{pointwise}{a vector with the pointwise density estimation}
+\item{pointwise}{numeric vector with the pointwise density estimate.}
 
-\item{bunch}{bootstrap replicated of the estimation density (matrix)}
+\item{bunch}{matrix of bootstrap replicates of the estimate, one replicate
+per row and one evaluation point per column (at least 2 rows).}
 
-\item{conf}{confidence quantiles}
+\item{conf}{lower and upper quantile probabilities.}
 
-\item{plot}{logical, make a validation plot}
+\item{plot}{logical, draw the replicates and the band.}
 }
 \value{
-matrix with lower and upper bounds of the variability band
+a 2-row matrix (`Linf`, `Lsup`) with the lower and upper bounds.
 }
 \description{
-Computation of a variability band using base bootstrap
+Computes a pointwise band around a density estimate from bootstrap
+replicates: the lower and upper bounds are `pointwise` plus the `conf`
+quantiles of the deviations (replicate - `pointwise`). It describes the
+variability of the estimator; it is not a bias-corrected confidence
+interval for the true density.
+}
+\examples{
+set.seed(1)
+bunch <- matrix(rnorm(50 * 5, mean = 1), nrow = 50)
+baseboot(1:5, rep(1, 5), bunch)
+}
+\references{
+Bourel, M. and Cugliari, J. (2019). Bagging of density estimators.
+*Computational Statistics*, 34(4), 1849-1869.
+\doi{10.1007/s00180-019-00889-9}
 }

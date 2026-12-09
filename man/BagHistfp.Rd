@@ -2,27 +2,38 @@
 % Please edit documentation in R/BagHistfp.R
 \name{BagHistfp}
 \alias{BagHistfp}
-\title{Density Estimation with Bagged Frequency Polygons (BagHistFP)}
+\title{Density estimation with bagged frequency polygons (BagHistFP)}
 \usage{
 BagHistfp(xx, grid, B = 10)
 }
 \arguments{
-\item{xx}{numeric vector.}
+\item{xx}{numeric vector (at least 2 finite values).}
 
-\item{grid}{numeric vector used for evaluation}
+\item{grid}{numeric vector of evaluation points.}
 
-\item{B}{number of bootstrap samples.}
+\item{B}{number of bootstrap samples (integer >= 1).}
 }
 \value{
-numeric vector with the density estimated over the given grid using BagHistFP
+A list with two numeric vectors evaluated over `grid`:
+  `bhfp`, the bagged frequency polygon, and `bh`, the bagged histogram.
 }
 \description{
-Estimate the density of a univariate data vector using BagHistFP. First,
-obtain bootstrap samples of the input vector data. For each sample, a histogram is
-computed using an optimized number of break points. On top of it, a frequency polygon
-is obtained. The BagHistFP estimation is the mean of the individual frequency polygons.
+For each bootstrap sample of the data, a histogram and a frequency polygon
+are computed, each with its own cross-validated number of bins
+([bropt()] and the frequency-polygon analogue). The estimates are averaged
+over the bootstrap samples.
 }
 \examples{
+set.seed(1)
 x <- rnorm(100)
-BagHistfp(x, seq(-6, 6, length.out = 100), B = 50)
+fit <- BagHistfp(x, seq(-6, 6, length.out = 100), B = 50)
+str(fit)
+}
+\references{
+Bourel, M. and Cugliari, J. (2019). Bagging of density estimators.
+*Computational Statistics*, 34(4), 1849-1869.
+\doi{10.1007/s00180-019-00889-9}
+}
+\seealso{
+[BagHist()], [Bagkde()]
 }

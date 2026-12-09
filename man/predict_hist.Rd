@@ -2,18 +2,31 @@
 % Please edit documentation in R/predict_hist.R
 \name{predict_hist}
 \alias{predict_hist}
-\title{Prediction whith histogram}
+\title{Prediction with a histogram}
 \usage{
 predict_hist(hh, x)
 }
 \arguments{
-\item{hh}{This function estimates values associated with a sample of data using the histogram.}
+\item{hh}{a histogram object, as returned by [graphics::hist()].}
 
-\item{x}{sample of observations}
+\item{x}{numeric vector of evaluation points.}
 }
 \value{
-prediction
+numeric vector of density values, same length as `x` (`NA` where
+  `x` is `NA`).
 }
 \description{
-this function
+Evaluates the density of a histogram object on a set of points. Points
+outside the histogram support get density 0. Bins are right-closed, as in
+[graphics::hist()] (the first bin includes its lower bound).
+}
+\examples{
+set.seed(1)
+h <- hist(rnorm(100), plot = FALSE)
+predict_hist(h, c(-1, 0, 1, 10))
+}
+\references{
+Bourel, M. and Cugliari, J. (2019). Bagging of density estimators.
+*Computational Statistics*, 34(4), 1849-1869.
+\doi{10.1007/s00180-019-00889-9}
 }

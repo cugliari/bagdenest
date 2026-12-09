@@ -2,18 +2,31 @@
 % Please edit documentation in R/onekdeucv.R
 \name{onekdeucv}
 \alias{onekdeucv}
-\title{kde estimation}
+\title{Kernel density estimation with kernel density estimator on one sample}
 \usage{
-onekdeucv(xx, grid)
+onekdeucv(xx, grid, bw = bw.ucv)
 }
 \arguments{
-\item{xx}{data vector  for estimator bulding}
+\item{xx}{numeric data vector (at least 2 finite values).}
 
-\item{grid}{grid for density evaluation}
+\item{grid}{numeric vector of evaluation points.}
+
+\item{bw}{bandwidth selector, a function taking the data and returning a
+single bandwidth. Defaults to [stats::bw.ucv()].}
 }
 \value{
-estimations
+numeric vector with the density estimated over `grid`.
 }
 \description{
-this function estimates a density using kde
+Gaussian kernel density estimate computed with [ks::kde()], with the
+bandwidth selected by unbiased (least-squares) cross-validation by default.
+}
+\examples{
+set.seed(1)
+onekdeucv(rnorm(100), seq(-3, 3, length.out = 7))
+}
+\references{
+Bourel, M. and Cugliari, J. (2019). Bagging of density estimators.
+*Computational Statistics*, 34(4), 1849-1869.
+\doi{10.1007/s00180-019-00889-9}
 }

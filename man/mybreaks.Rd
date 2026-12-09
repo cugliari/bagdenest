@@ -2,18 +2,27 @@
 % Please edit documentation in R/mybreaks.R
 \name{mybreaks}
 \alias{mybreaks}
-\title{breaks}
+\title{Breaks for a density estimator}
 \usage{
-mybreaks(x = rnorm(100), nbr)
+mybreaks(x, nbr)
 }
 \arguments{
-\item{x}{data vector}
+\item{x}{numeric data vector.}
 
-\item{nbr}{number of breaks for an estimator}
+\item{nbr}{number of bins.}
 }
 \value{
-a breaks
+numeric vector of `nbr + 1` breaks.
 }
 \description{
-This funtion  provides breaks for a density estimator
+Equispaced breaks spanning the range of the data. If all observations are
+equal, a unit-width interval centred on that value is used.
+}
+\examples{
+mybreaks(c(0, 1), 4)
+}
+\references{
+Bourel, M. and Cugliari, J. (2019). Bagging of density estimators.
+*Computational Statistics*, 34(4), 1849-1869.
+\doi{10.1007/s00180-019-00889-9}
 }

@@ -3,24 +3,29 @@ Type: Package
 Title: Bagging of Density Estimators
 Version: 0.1.0
 Authors@R: c(
-    person("Mathias", "Bourel", 
-           email = "mbourel@fing.edu.uy", 
-           comment = c(ORCID = "0000-0002-7472-7179"), 
-           role = c("aut")
-           ),
-    person("Jairo", "Cugliari", 
-           email = "Jairo.Cugliari@univ-lyon2.fr", 
-           comment = c(ORCID = "0000-0001-6779-0084"),
-           role = c("aut", "cre")
-           ),
-    person("Youla", "Mohamed", email = "m.youla@yahoo.fr", role = "aut")
+    person("Mathias", "Bourel", email = "mbourel@fing.edu.uy",
+           role = c("aut", "cph"),
+           comment = c(ORCID = "0000-0002-7472-7179")),
+    person("Jairo", "Cugliari", email = "Jairo.Cugliari@univ-lyon2.fr",
+           role = c("aut", "cre", "cph"),
+           comment = c(ORCID = "0000-0001-6779-0084")),
+    person("Youla", "Mohamed", email = "m.youla@yahoo.fr",
+           role = c("aut", "cph"))
     )
-Maintainer: Jairo Cugliari <Jairo.Cugliari@univ-lyon2.fr>
-Description: Density estimation by averaging classical density estimators such as 
-             the histogram, the frequency polygon and the kernel density estimators
-             obtained over different bootstrap samples of the original data. 
-             See Bourel and Cugliari (2019) <doi:10.1007/s00180-019-00889-9> for details.
+Description: Density estimation by averaging classical density estimators such
+    as the histogram, the frequency polygon and the kernel density estimator
+    obtained over different bootstrap samples of the original data. Variability
+    bands and simulated reference densities are also provided. See Bourel and
+    Cugliari (2019) <doi:10.1007/s00180-019-00889-9> for details.
 License: GPL-3
+URL: https://github.com/cugliari/bagdenest
+BugReports: https://github.com/cugliari/bagdenest/issues
+Depends: R (>= 4.1.0)
+Imports: graphics, ks, stats
+Suggests: benchden, covr, knitr, nor1mix, rmarkdown, sm, spelling,
+    testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
 Encoding: UTF-8
-Imports: benchden, ks, nor1mix, sm
-Config/roxygen2/version: 8.0.0
+Language: en
+Config/roxygen2/version: 8.1.1

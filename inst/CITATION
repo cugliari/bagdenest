@@ -1,0 +1,35 @@
+bibentry(
+  "Article",
+  title = "Bagging of density estimators",
+  author = c(
+    person("Mathias", "Bourel"),
+    person("Jairo", "Cugliari")
+  ),
+  journal = "Computational Statistics",
+  year = "2019",
+  volume = "34",
+  number = "4",
+  pages = "1849--1869",
+  doi = "10.1007/s00180-019-00889-9",
+  header = "To cite the methodology implemented in bagdenest, please use:",
+  textVersion = paste(
+    "Bourel, M. and Cugliari, J. (2019).",
+    "Bagging of density estimators.",
+    "Computational Statistics, 34(4), 1849-1869.",
+    "doi:10.1007/s00180-019-00889-9"
+  )
+)
+
+bibentry(
+  "Manual",
+  title = "bagdenest: Bagging of Density Estimators",
+  author = c(
+    person("Mathias", "Bourel"),
+    person("Jairo", "Cugliari"),
+    person("Youla", "Mohamed")
+  ),
+  year = format(Sys.Date(), "%Y"),
+  note = paste("R package version", meta$Version),
+  url = "https://github.com/cugliari/bagdenest",
+  header = "To cite the software, please use:"
+)

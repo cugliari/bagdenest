@@ -1,0 +1,12 @@
+url: https://cugliari.github.io/bagdenest/
+template:
+  bootstrap: 5
+reference:
+  - title: Bagged density estimators
+    contents: [BagHist, BagHistfp, Bagkde]
+  - title: Variability bands
+    contents: [starts_with("tube_"), baseboot]
+  - title: Tools
+    contents: [bropt, mybreaks, onekdeucv, predict_hist, error]
+  - title: Simulation
+    contents: [gendata]

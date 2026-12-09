@@ -2,25 +2,38 @@
 % Please edit documentation in R/tube_hist.R
 \name{tube_hist}
 \alias{tube_hist}
-\title{Construction of a variability band using histograms.}
+\title{Variability band with bagged histograms}
 \usage{
 tube_hist(data, nbr = 50, B = 10, conf = c(0.05, 0.95))
 }
 \arguments{
-\item{data}{ata of test sample and learning  (data$learn and data$test).
-test sample must be sorted  (sort(data$test)).}
+\item{data}{list with the training sample `data$train` and the evaluation
+grid `data$test` (sorted), e.g. as returned by [gendata()].}
 
-\item{nbr}{number of sub-intervals of the initial partition}
+\item{nbr}{number of bins of each histogram.}
 
-\item{B}{Number of bootstrap replication}
+\item{B}{number of bootstrap replications (integer >= 2).}
 
-\item{conf}{vector of the confidence threshold}
+\item{conf}{lower and upper quantile probabilities of the band.}
 }
 \value{
-The vector of values of the aggregated version of a kernel density estimator, a matrix of predictions
-         of kernel density estimator, matrix of the lower edge and the upper edge of a variability band.
+A list with `punctual` (aggregated estimate on `data$test`),
+  `bunch` (`B` x length(`data$test`) matrix of replicates) and `tube`
+  (2-row matrix with the lower and upper bounds).
 }
 \description{
-At each step, this function takes a new set of data, builds a
-             histogram,predicts and aggregates.
+At each of `B` steps a bootstrap sample of the training data is drawn, a
+histogram with `nbr` bins is built and evaluated on the test grid. The
+estimates are aggregated and a variability band is obtained with
+[baseboot()].
+}
+\examples{
+set.seed(1)
+d <- gendata(1, 100)
+str(tube_hist(d, B = 20))
+}
+\references{
+Bourel, M. and Cugliari, J. (2019). Bagging of density estimators.
+*Computational Statistics*, 34(4), 1849-1869.
+\doi{10.1007/s00180-019-00889-9}
 }
